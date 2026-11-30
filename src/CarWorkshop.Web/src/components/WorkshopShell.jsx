@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { ConnectionStatus } from "./Shared.jsx";
 import WorkshopIcon from "./WorkshopIcon.jsx";
 import torqueProLogo from "../assets/torquepro-logo-light.png";
 
@@ -69,17 +68,6 @@ export default function WorkshopShell({ user, onLogout, signingOut = false, acti
         </div>
 
         <div className="header-tools">
-          <ConnectionStatus status={status} />
-          <button
-            className="header-settings"
-            type="button"
-            onClick={onOpenSettings}
-            disabled={mutating}
-            title={mutating ? "Wait for the current change to finish" : undefined}
-          >
-            <WorkshopIcon name="settings" />
-            <span>API settings</span>
-          </button>
           <button
             className="header-settings"
             type="button"
