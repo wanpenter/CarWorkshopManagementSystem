@@ -18,5 +18,7 @@ tests
 *.binlog
 *.docx
 *.pdf
+*.pem
+*.key
 *.png
 !src/CarWorkshop.Web/src/assets/**/*.png

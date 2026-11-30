@@ -495,3 +495,7 @@ Screenshot *.png
 .impeccable/
 RESIT.pdf
 Dynamic TP Automotive Logo.png
+
+# Private keys & certificates (never commit!)
+*.pem
+*.key
