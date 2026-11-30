@@ -401,21 +401,7 @@ export default function LoginScreen({
                 <button type="button" className="button button-primary" disabled={busy} onClick={onRetry}>
                   {busy ? "Trying again..." : "Try again"}
                 </button>
-                {isStaffPortal && (
-                  <button type="button" className="button button-secondary" disabled={busy} onClick={onOpenSettings}>
-                    API settings
-                  </button>
-                )}
               </div>
-              {!isStaffPortal && (
-                <details className="auth-tech-details">
-                  <summary>Connection details</summary>
-                  {errorMessage && <p className="auth-tech-message">{errorMessage}</p>}
-                  <button type="button" className="button button-secondary" disabled={busy} onClick={onOpenSettings}>
-                    API settings
-                  </button>
-                </details>
-              )}
             </div>
           </div>
         )}
@@ -719,13 +705,6 @@ export default function LoginScreen({
           <span>{WORKSHOP_PROFILE.address}</span>
           <span>08:30–17:30 MYT</span>
         </div>
-        {isStaffPortal && (
-          <div className="auth-footer-controls">
-            <button type="button" className="auth-footer-link" disabled={working} onClick={onOpenSettings}>
-              API settings
-            </button>
-          </div>
-        )}
       </footer>
     </div>
   );
