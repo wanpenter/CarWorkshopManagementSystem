@@ -15,7 +15,6 @@ import ServiceReceiptDialog from "./ServiceReceiptDialog.jsx";
 import { VehicleServiceHistory } from "./ServiceRecord.jsx";
 import SlotPicker from "./SlotPicker.jsx";
 import {
-  ConnectionStatus,
   FormError,
   MobileDatum,
   Notice,
@@ -428,11 +427,6 @@ export default function CustomerPortal({
         </div>
 
         <div className="header-tools">
-          <ConnectionStatus status={status} />
-          <button className="header-settings" type="button" onClick={onOpenSettings} disabled={busy}>
-            <WorkshopIcon name="settings" />
-            <span>API settings</span>
-          </button>
           <button className="header-settings" type="button" disabled={busy} onClick={onLogout}>
             {signingOut ? "Signing out..." : "Sign out"}
           </button>
@@ -497,7 +491,6 @@ export default function CustomerPortal({
               <div className="dashboard-panel">
                 <StatePanel error title="Could not load your portal" body={errorMessage}>
                   <button className="button button-primary" type="button" onClick={() => void loadPortal()}>Try again</button>
-                  <button className="button button-secondary" type="button" onClick={onOpenSettings}>API settings</button>
                 </StatePanel>
               </div>
             </div>
