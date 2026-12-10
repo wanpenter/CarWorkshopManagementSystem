@@ -59,8 +59,14 @@ async function main() {
     const vehicles = section('vehicles');
     await vehicles.getByLabel('Owner', { exact: true }).selectOption(String(customer.id));
     await vehicles.getByLabel('Registration number', { exact: true }).fill('UITEST1');
-    await vehicles.getByLabel('Make', { exact: true }).fill('Proton');
-    await vehicles.getByLabel('Model', { exact: true }).fill('Saga');
+    const makeField = vehicles.getByLabel('Make', { exact: true });
+    const modelField = vehicles.getByLabel('Model', { exact: true });
+    assert.equal(await modelField.isDisabled(), true);
+    await makeField.selectOption('BMW');
+    await modelField.selectOption('3 Series');
+    await makeField.selectOption('Volkswagen');
+    assert.equal(await modelField.inputValue(), '');
+    await modelField.selectOption('Golf');
     const vehicle = await save(vehicles, 'Register vehicle', '/api/vehicles');
     await tab('services');
     const services = section('services');

@@ -9,11 +9,36 @@ Designed around **Clean / Layered Architecture**, **3-role RBAC across dual port
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Caddy](https://img.shields.io/badge/HTTPS-Caddy_2.8-1F88C0?logo=caddy&logoColor=white)
 ![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=githubactions&logoColor=white)
 
 ---
 
+## Live Deployment
+
+The production system is deployed at **[torquepro.software](https://torquepro.software)** behind **Caddy 2.8 (Auto-HTTPS)** + **Docker Compose**:
+
+* **Customer Portal**: `https://torquepro.software/`
+* **Staff & Admin Portal**: `https://torquepro.software/staff`
+
+> **Routing in production**: Caddy terminates TLS on ports `80`/`443` and proxies `/api/*` directly to `api:8080`, while all other routes go to the `web:80` Nginx container serving the React SPA.
+
+---
+
+## Recent Changes (Handoff Log)
+
+A quick summary of the latest changes so contributors and AI agents can see the current state immediately:
+
+* **2026-11-30 — Production UI Cleanup (`a5adcaa`, `1c94d4f`, `47aba7b`)**: Removed the `API connected` status indicator and `API settings` button from `LoginScreen.jsx`, `WorkshopShell.jsx`, and `CustomerPortal.jsx` for a cleaner production UI.
+* **2026-11-30 — Production Cloud Deployment (`221a005`)**: Added `docker-compose.prod.yml` and `Caddyfile` for automatic HTTPS on `torquepro.software`, updated `src/CarWorkshop.Web/nginx.conf` to preserve upstream `X-Forwarded-Proto`, added `APP_DOMAIN` to `.env.docker.example`, and ignored `*.pem` / `*.key` in `.gitignore` and `.dockerignore`.
+* **2026-11-26 — Docker CI & 24h Cancellation Policy (`7328217`, `99bb519`, `7798284`)**: Enforced the 24-hour customer self-cancellation cutoff (`BR-08`), added multi-stage Dockerfiles + Nginx reverse proxy + Docker Compose stack, and wired API/Web Docker image build checks into GitHub Actions CI.
+* **2026-11-25 — Spare Parts, Invoicing & Live Slots (`fde2370`, `6d348d2`)**: Added spare parts inventory, itemized auto-invoicing (`INV-YYYY-00001`), counter payment recording, live 30-minute MYT slot availability picker, and redesigned dual-portal auth UI.
+
+---
+
 ## Interface Showcase
+
+> *Note: The showcase screenshots below were captured on 2026-11-25 prior to hiding the `API connected` pill and `API settings` button from the top-right header in production.*
 
 <table>
   <tr>
@@ -75,7 +100,7 @@ flowchart LR
 
     subgraph Api ["CarWorkshop.Api (ASP.NET Core 9)"]
         MW["Middleware: Exception Handler · CORS · Rate Limiter · CSRF · Cookie Auth"]
-        CTRL["Controllers: Auth · Portal · Appointments · Customers · Vehicles · Services · Mechanics · Users · AuditLogs"]
+        CTRL["Controllers: Auth · Portal · Appointments · Customers · Vehicles · Services · Parts · Mechanics · Users · AuditLogs"]
     end
 
     subgraph Core ["Application & Domain Layers"]
@@ -123,7 +148,7 @@ See [AUTHENTICATION.md](AUTHENTICATION.md) for the complete security architectur
 | **Backend API** | C# / .NET 9, ASP.NET Core Web API, OpenAPI |
 | **Data & ORM** | Entity Framework Core 9, Pomelo MySQL Provider, MySQL 8.0 |
 | **Security** | ASP.NET Core Cookie Auth, Data Protection, Identity `PasswordHasher`, Antiforgery (CSRF), Rate Limiting |
-| **Containers & Proxy** | Docker Multi-Stage Builds, Docker Compose (`db`, `migrate`, `api`, `web`), Nginx Same-Origin Reverse Proxy |
+| **Containers & Proxy** | Docker Multi-Stage Builds, Docker Compose (`db`, `migrate`, `api`, `web`), Nginx SPA Proxy, Caddy 2.8 Auto-HTTPS (`docker-compose.prod.yml`) |
 | **Testing & CI** | xUnit, Real MySQL Integration Tests, Playwright E2E Scripts, GitHub Actions |
 
 ---
@@ -132,9 +157,11 @@ See [AUTHENTICATION.md](AUTHENTICATION.md) for the complete security architectur
 
 ```text
 ├── .github/workflows/ci.yml        # Automated CI: backend/MySQL tests, frontend tests & build, Docker image builds
-├── .dockerignore                   # Excludes local binaries, node_modules, and scratch files from Docker context
-├── .env.docker.example             # Environment variable template for Docker Compose
-├── docker-compose.yml              # 4-service stack: MySQL 8, one-shot migrations, ASP.NET Core API, Nginx + React
+├── .dockerignore                   # Excludes local binaries, node_modules, private keys, and scratch files from Docker context
+├── .env.docker.example             # Environment variable template for local & production Docker Compose
+├── Caddyfile                       # Caddy 2.8 auto-HTTPS reverse proxy config (/api/* -> api:8080, /* -> web:80)
+├── docker-compose.yml              # Base 4-service stack: MySQL 8, one-shot migrations, ASP.NET Core API, Nginx + React
+├── docker-compose.prod.yml         # Production overlay adding Caddy auto-HTTPS on ports 80/443 for APP_DOMAIN
 ├── docs/screenshots/               # Showcase screenshots
 ├── scripts/                        # Verification & Playwright browser E2E scripts
 ├── src/
@@ -197,6 +224,24 @@ Run the full 3-tier stack (**MySQL 8 + EF Core Migrations + ASP.NET Core 9 API +
    * **Staff & Admin Portal**: `http://localhost:8080/staff`
 
    Stop containers while keeping database data intact with `docker compose down` (add `-v` only if you want to wipe the Docker volumes).
+
+### Production Deployment (Cloud VM + Caddy Auto-HTTPS)
+
+To deploy with automatic Let's Encrypt HTTPS (as used on `https://torquepro.software`):
+
+1. Point your domain's DNS `A` record to the server IP and ensure ports `80` and `443` are open.
+2. In `.env`, configure production values:
+   * `APP_DOMAIN=torquepro.software` (or your domain)
+   * `WEB_PORT=127.0.0.1:8080` (keeps Nginx bound to loopback so only Caddy is exposed publicly)
+   * `ASPNETCORE_ENVIRONMENT=Production`
+   * Strong `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD`
+3. Start the base stack with the production Caddy overlay:
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   ```
+
+4. Run the one-time `--bootstrap-admin` command above if deploying onto a fresh database.
 
 ---
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getProblemFieldErrors, validateVehicle } from "../api.js";
 import { VehicleServiceHistory } from "./ServiceRecord.jsx";
+import VehicleMakeModelFields from "./VehicleMakeModelFields.jsx";
 import {
   FormError,
   MobileDatum,
@@ -101,8 +102,9 @@ export default function VehiclesSection({
   }, [customers]);
 
   function updateField(field, value) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined, form: undefined }));
+    const changes = field === "make" ? { make: value, model: "" } : { [field]: value };
+    setForm((current) => ({ ...current, ...changes }));
+    setErrors((current) => ({ ...current, [field]: undefined, ...(field === "make" && { model: undefined }), form: undefined }));
   }
 
   function resetEditor({ focus = false } = {}) {
@@ -262,8 +264,7 @@ export default function VehiclesSection({
                   </SelectField>
                   <TextField ref={registrationRef} id="registrationNumber" label="Registration number" value={form.registrationNumber} maxLength={30} help="Spaces and hyphens are removed when saved" error={errors.registrationNumber} onChange={updateField} />
                   <div className="grid grid-cols-2 gap-x-4 max-[500px]:grid-cols-1">
-                    <TextField id="make" label="Make" value={form.make} maxLength={50} error={errors.make} onChange={updateField} />
-                    <TextField id="model" label="Model" value={form.model} maxLength={100} error={errors.model} onChange={updateField} />
+                    <VehicleMakeModelFields key={selectedId} makeId="make" modelId="model" make={form.make} model={form.model} errors={errors} onChange={updateField} />
                     <TextField id="year" label="Year (optional)" value={form.year} type="number" min="1900" max={maxYear} inputMode="numeric" help={`1900 to ${maxYear}`} error={errors.year} onChange={updateField} />
                     <TextField id="mileage" label="Mileage" value={form.mileage} type="number" min="0" inputMode="numeric" help="Whole number, 0 or more" error={errors.mileage} onChange={updateField} />
                   </div>

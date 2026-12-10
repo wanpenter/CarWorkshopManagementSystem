@@ -119,7 +119,7 @@ export function TextAreaField({ id, label, value, error, help, maxLength, onChan
   );
 }
 
-export const SelectField = forwardRef(function SelectField({ id, label, value, error, help, children, onChange }, ref) {
+export const SelectField = forwardRef(function SelectField({ id, label, value, error, help, disabled, children, onChange }, ref) {
   const describedBy = [help ? `${id}-help` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
     <div className="mb-5">
@@ -130,6 +130,7 @@ export const SelectField = forwardRef(function SelectField({ id, label, value, e
         className="control-input"
         name={id}
         value={value}
+        disabled={disabled}
         aria-invalid={error ? "true" : undefined}
         aria-describedby={describedBy}
         onChange={(event) => onChange(id, event.target.value)}

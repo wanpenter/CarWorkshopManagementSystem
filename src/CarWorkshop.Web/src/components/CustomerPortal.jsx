@@ -14,6 +14,7 @@ import { DeleteDialog } from "./Dialogs.jsx";
 import ServiceReceiptDialog from "./ServiceReceiptDialog.jsx";
 import { VehicleServiceHistory } from "./ServiceRecord.jsx";
 import SlotPicker from "./SlotPicker.jsx";
+import VehicleMakeModelFields from "./VehicleMakeModelFields.jsx";
 import {
   FormError,
   MobileDatum,
@@ -1138,8 +1139,9 @@ function PortalVehiclesSection({ active, vehicles, appointments, busy, onSave, o
   const historyVehicle = historyId === null ? null : vehicles.find((item) => Number(item.id) === historyId) ?? null;
 
   function updateField(field, value) {
-    setForm((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined, form: undefined }));
+    const changes = field === "make" ? { make: value, model: "" } : { [field]: value };
+    setForm((current) => ({ ...current, ...changes }));
+    setErrors((current) => ({ ...current, [field]: undefined, ...(field === "make" && { model: undefined }), form: undefined }));
   }
 
   function resetEditor() {
@@ -1285,8 +1287,7 @@ function PortalVehiclesSection({ active, vehicles, appointments, busy, onSave, o
                 <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
                   <TextField id="portalRegNo" label="Registration number" value={form.registrationNumber} maxLength={30} help="Spaces and hyphens are removed when saved" error={errors.registrationNumber} onChange={(_, value) => updateField("registrationNumber", value)} />
                   <div className="grid grid-cols-2 gap-x-4 max-[500px]:grid-cols-1">
-                    <TextField id="portalMake" label="Make" value={form.make} maxLength={50} error={errors.make} onChange={(_, value) => updateField("make", value)} />
-                    <TextField id="portalModel" label="Model" value={form.model} maxLength={100} error={errors.model} onChange={(_, value) => updateField("model", value)} />
+                    <VehicleMakeModelFields key={selectedId} makeId="portalMake" modelId="portalModel" make={form.make} model={form.model} errors={errors} onChange={updateField} />
                     <TextField id="portalYear" label="Year (optional)" value={form.year} type="number" min="1900" max={maxYear} inputMode="numeric" error={errors.year} onChange={(_, value) => updateField("year", value)} />
                     <TextField id="portalMileage" label="Mileage (km)" value={form.mileage} type="number" min="0" inputMode="numeric" error={errors.mileage} onChange={(_, value) => updateField("mileage", value)} />
                   </div>
